@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>HighKart – Shop More, Pay Less</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.383.0?deps=react@18.3.1"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #f3f4f6; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useMemo } from "react";
+import ReactDOM from "react-dom/client";
+import {
+  Search, Mic, ShoppingCart, Heart, User, Home, Grid3x3, Star,
+  ChevronLeft, ChevronRight, Truck, ShieldCheck, RotateCcw, BadgePercent,
+  Smartphone, Laptop, Watch, Headphones, Camera, Speaker, Tv, Tablet,
+  Plus, Minus, MapPin, Wallet, Gift, Bell, HelpCircle, FileText,
+  Settings, LogOut, ChevronDown, X, Check, CreditCard, Banknote,
+  Package, RefreshCw, MessageCircle, Phone, Mail, ShieldAlert,
+  Lock, LogIn, Trash2, Video, Image as ImageIcon, Users,
+  ClipboardList, PackageCheck, Chrome, UploadCloud, Store, Eye, EyeOff
+} from "lucide-react";
+
+/* ---------------------------------- DATA ---------------------------------- */
+
+const CATEGORIES = [
+  { id: "phones", name: "Mobiles", icon: Smartphone },
+  { id: "laptops", name: "Laptops", icon: Laptop },
+  { id: "watch", name: "Smart Watch", icon: Watch },
+  { id: "earbuds", name: "Earbuds", icon: Headphones },
+  { id: "camera", name: "Cameras", icon: Camera },
+  { id: "speaker", name: "Speakers", icon: Speaker },
+  { id: "tv", name: "TV & Appliances", icon: Tv },
+  { id: "tablet", name: "Tablets", icon: Tablet },
+];
+
+const INITIAL_PRODUCTS = [
+  { id: "p1", name: "Nova X12 Pro", brand: "Nova", category: "phones", icon: Smartphone,
+    price: 74999, mrp: 89999, rating: 4.5, reviews: 3241, tag: "Bestseller",
+    colors: ["#1A1A1A", "#FF0000", "#C9CCD1"], desc: "6.7\" AMOLED, 5000mAh battery, triple camera system with 108MP main sensor.",
+    specs: ["6.7\" 120Hz AMOLED Display", "12GB RAM / 256GB Storage", "108MP Triple Camera", "5000mAh, 67W Fast Charging"] },
+  { id: "p2", name: "AirStrike Buds 3", brand: "SoundCore", category: "earbuds", icon: Headphones,
+    price: 2499, mrp: 4999, rating: 4.3, reviews: 8120, tag: "50% Off",
+    colors: ["#1A1A1A", "#FFFFFF"], desc: "Active noise cancellation with 40-hour total battery life.",
+    specs: ["Active Noise Cancellation", "40Hr Total Battery", "IPX5 Water Resistant", "Bluetooth 5.3"] },
+  { id: "p3", name: "PulseFit Sigma 3", brand: "boAt", category: "watch", icon: Watch,
+    price: 2349, mrp: 5999, rating: 4.2, reviews: 5410, tag: "New",
+    colors: ["#1A1A1A", "#FF0000"], desc: "1.96\" HD display with Bluetooth calling and 7-day battery life.",
+    specs: ["1.96\" HD Always-On Display", "Bluetooth Calling", "7 Day Battery", "100+ Sports Modes"] },
+  { id: "p4", name: "WorkBook Slim 14", brand: "HighKart", category: "laptops", icon: Laptop,
+    price: 54990, mrp: 69990, rating: 4.4, reviews: 1892, tag: "Bestseller",
+    colors: ["#C9CCD1", "#1A1A1A"], desc: "Intel i5 12th Gen, 16GB RAM, 512GB SSD in a 1.3kg chassis.",
+    specs: ["Intel Core i5 12th Gen", "16GB RAM / 512GB SSD", "14\" FHD Display", "1.3kg Ultra-Light"] },
+  { id: "p5", name: "Orbit S24", brand: "Orbit", category: "phones", icon: Smartphone,
+    price: 74999, mrp: 84999, rating: 4.6, reviews: 6023, tag: "Trending",
+    colors: ["#1A1A1A", "#4A4A4A", "#FF0000"], desc: "Flagship performance with a 200MP camera and titanium frame.",
+    specs: ["6.2\" QHD+ Dynamic AMOLED", "200MP Camera", "Titanium Frame", "5000mAh Battery"] },
+  { id: "p6", name: "ClearView Tab X", brand: "HighKart", category: "tablet", icon: Tablet,
+    price: 18999, mrp: 24999, rating: 4.1, reviews: 941, tag: null,
+    colors: ["#1A1A1A", "#C9CCD1"], desc: "11-inch 2K display, perfect for work and entertainment.",
+    specs: ["11\" 2K LCD Display", "8GB RAM / 128GB", "8000mAh Battery", "Quad Speakers"] },
+  { id: "p7", name: "BassBox Mini", brand: "SoundCore", category: "speaker", icon: Speaker,
+    price: 1799, mrp: 3499, rating: 4.0, reviews: 2210, tag: "50% Off",
+    colors: ["#1A1A1A", "#FF0000"], desc: "Portable speaker with 12-hour playtime and deep bass.",
+    specs: ["12Hr Playtime", "IPX7 Waterproof", "Bluetooth 5.0", "10W Deep Bass Driver"] },
+  { id: "p8", name: "FrameShot Z2", brand: "Lensa", category: "camera", icon: Camera,
+    price: 42999, mrp: 49999, rating: 4.7, reviews: 634, tag: "New",
+    colors: ["#1A1A1A"], desc: "Mirrorless camera with 24MP sensor and 4K video recording.",
+    specs: ["24MP APS-C Sensor", "4K 30fps Video", "5-Axis Stabilization", "Wi-Fi + Bluetooth"] },
+];
+
+const BANK_TXT = "Deliver to Bus stand of karwrupudi, Karempudi...";
+
+const TOTAL_USERS = 2875;
+
+const ADMIN_ORDERS = [
+  { id: "#HK125487", customer: "Ravi Kumar", phone: "+91 90142 33210", email: "ravi.k@mail.com",
+    address: "12-4 Gandhi Nagar, Vijayawada, AP - 520001", item: "boAt Wave Sigma 3", qty: 1,
+    amount: 2349, status: "Delivered", placed: "12 Jul 2025" },
+  { id: "#HK125486", customer: "Anjali Sharma", phone: "+91 98450 11223", email: "anjali.s@mail.com",
+    address: "45 MG Road, Guntur, AP - 522001", item: "Nova X12 Pro", qty: 1,
+    amount: 74999, status: "Shipped", placed: "09 Jul 2025" },
+  { id: "#HK125485", customer: "Varun Reddy", phone: "+91 91234 56780", email: "varun.r@mail.com",
+    address: "7-2 Lakeview Colony, Karempudi, AP - 522601", item: "AirStrike Buds 3", qty: 1,
+    amount: 1299, status: "Processing", placed: "05 Jul 2025" },
+  { id: "#HK125484", customer: "Suresh Yadav", phone: "+91 99887 66554", email: "suresh.y@mail.com",
+    address: "22 Ring Road, Hyderabad, TS - 500018", item: "WorkBook Slim 14", qty: 1,
+    amount: 3499, status: "Delivered", placed: "03 Jul 2025" },
+  { id: "#HK125483", customer: "Kiran Rao", phone: "+91 93940 22110", email: "kiran.rao@mail.com",
+    address: "9 Temple Street, Warangal, TS - 506002", item: "Orbit S24", qty: 1,
+    amount: 2999, status: "Delivered", placed: "01 Jul 2025" },
+];
+
+const STATUS_FLOW = ["Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
+const STATUS_COLOR = {
+  Delivered: "text-green-700 bg-green-50", Shipped: "text-blue-700 bg-blue-50",
+  Processing: "text-amber-700 bg-amber-50", Packed: "text-purple-700 bg-purple-50",
+  Confirmed: "text-gray-700 bg-gray-100", "Out for Delivery": "text-orange-700 bg-orange-50",
+  Cancelled: "text-red-700 bg-red-50",
+};
+
+const rupee = (n) => "₹" + n.toLocaleString("en-IN");
+
+/* --------------------------------- HELPERS --------------------------------- */
+
+function Stars({ rating, size = 12 }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 bg-green-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
+      {rating} <Star size={size} className="fill-white" strokeWidth={0} />
+    </span>
+  );
+}
+
+function ProductArt({ product, className = "" }) {
+  const Icon = product.icon;
+  if (product.image) {
+    return (
+      <div className={`relative overflow-hidden rounded-2xl ${className}`}>
+        <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`relative flex items-center justify-center rounded-2xl overflow-hidden ${className}`}
+      style={{ background: "linear-gradient(135deg, #FFF1F1 0%, #FFE0E0 100%)" }}
+    >
+      <div
+        className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-40"
+        style={{ background: "linear-gradient(135deg,#FF0000,#D90000)" }}
+      />
+      <Icon className="relative z-10 text-red-600" strokeWidth={1.4} style={{ width: "44%", height: "44%" }} />
+    </div>
+  );
+}
+
+function PriceTag({ price, mrp, size = "md" }) {
+  const off = Math.round(((mrp - price) / mrp) * 100);
+  const big = size === "lg";
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className={`font-extrabold text-black ${big ? "text-2xl" : "text-base"}`}>{rupee(price)}</span>
+      {mrp > price && (
+        <>
+          <span className="text-gray-400 line-through text-sm">{rupee(mrp)}</span>
+          <span className="text-green-700 text-sm font-bold">{off}% off</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------- HEADER --------------------------------- */
+
+function TopHeader({ cartCount, onSearch, onCart, query, setQuery }) {
+  return (
+    <div className="sticky top-0 z-30 bg-gradient-to-r from-red-600 to-red-700 text-white shadow-md">
+      <div className="flex items-center justify-between px-4 pt-3 pb-2">
+        <div className="flex items-center gap-1.5">
+          <div className="bg-white rounded-lg p-1">
+            <ShoppingCart size={18} className="text-red-600" strokeWidth={2.5} />
+          </div>
+          <span className="font-black text-lg tracking-tight">HighKart</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <Bell size={20} />
+          <button onClick={onCart} className="relative">
+            <ShoppingCart size={20} />
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-white text-red-600 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+      <div className="px-4 pb-3">
+        <div className="flex items-center bg-white rounded-xl px-3 py-2 gap-2">
+          <Search size={16} className="text-gray-400" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && onSearch()}
+            placeholder="Search for products, brands and more"
+            className="flex-1 text-sm text-black placeholder-gray-400 outline-none"
+          />
+          <Mic size={16} className="text-red-500" />
+        </div>
+      </div>
+      <div className="flex items-center gap-1 px-4 pb-2 text-[11px] text-red-100">
+        <MapPin size={12} />
+        <span className="truncate">Deliver to Karempudi, AP</span>
+        <span className="ml-auto underline font-semibold text-white">Change</span>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------- BOTTOM NAV -------------------------------- */
+
+function BottomNav({ view, setView, cartCount }) {
+  const items = [
+    { id: "home", label: "Home", icon: Home },
+    { id: "categories", label: "Categories", icon: Grid3x3 },
+    { id: "cart", label: "Cart", icon: ShoppingCart, badge: cartCount },
+    { id: "account", label: "Account", icon: User },
+  ];
+  return (
+    <div className="sticky bottom-0 z-30 bg-white border-t border-gray-100 flex justify-around py-2 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+      {items.map((it) => {
+        const active = view === it.id;
+        const Icon = it.icon;
+        return (
+          <button
+            key={it.id}
+            onClick={() => setView(it.id)}
+            className="flex flex-col items-center gap-0.5 px-3 py-0.5 relative"
+          >
+            <Icon size={20} className={active ? "text-red-600" : "text-gray-400"} strokeWidth={active ? 2.5 : 2} />
+            {it.badge > 0 && (
+              <span className="absolute -top-0.5 right-1 bg-red-600 text-white text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center">
+                {it.badge}
+              </span>
+            )}
+            <span className={`text-[10px] font-semibold ${active ? "text-red-600" : "text-gray-400"}`}>{it.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------------- HOME ---------------------------------- */
+
+function HomeView({ products, openProduct, wishlist, toggleWishlist, setView, setActiveCategory }) {
+  const bestOf = products.slice(0, 4);
+  const deals = products.filter((p) => p.tag === "50% Off");
+
+  return (
+    <div className="pb-4">
+      {/* Banner */}
+      <div className="mx-4 mt-4 rounded-2xl overflow-hidden text-white p-5 relative"
+        style={{ background: "linear-gradient(120deg,#B30000 0%,#FF0000 55%,#FF4D4D 100%)" }}>
+        <div className="absolute right-0 bottom-0 w-28 h-28 rounded-full bg-white/10" />
+        <p className="text-xs font-bold tracking-widest text-red-100">BIG SAVING DAYS</p>
+        <p className="text-2xl font-black leading-tight mt-1">Up to 80% off<br />on Smartphones</p>
+        <button className="mt-3 bg-white text-red-600 text-xs font-bold px-4 py-1.5 rounded-lg">Shop Now</button>
+      </div>
+
+      {/* Quick categories */}
+      <div className="flex gap-4 overflow-x-auto px-4 mt-5 pb-1 no-scrollbar">
+        {CATEGORIES.map((c) => {
+          const Icon = c.icon;
+          return (
+            <button
+              key={c.id}
+              onClick={() => { setActiveCategory(c.id); setView("categories"); }}
+              className="flex flex-col items-center gap-1.5 shrink-0"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
+                <Icon size={22} className="text-red-600" strokeWidth={1.6} />
+              </div>
+              <span className="text-[10px] font-semibold text-gray-700 w-14 text-center leading-tight">{c.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Trust strip */}
+      <div className="grid grid-cols-4 gap-2 px-4 mt-5">
+        {[["100% Original", ShieldCheck], ["Fast Delivery", Truck], ["Secure Payment", ShieldCheck], ["Easy Returns", RotateCcw]].map(([label, Icon], i) => (
+          <div key={i} className="flex flex-col items-center gap-1 bg-gray-50 rounded-xl py-3">
+            <Icon size={16} className="text-red-600" />
+            <span className="text-[9px] font-semibold text-gray-600 text-center leading-tight">{label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Deals of the day */}
+      <SectionHeader title="Deals of the Day" subtitle="Ends in 10h 22m" onViewAll={() => setView("categories")} />
+      <HScroll products={deals} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+
+      {/* Best of electronics */}
+      <SectionHeader title="Best of Electronics" onViewAll={() => setView("categories")} />
+      <div className="grid grid-cols-2 gap-3 px-4">
+        {bestOf.map((p) => (
+          <ProductCard key={p.id} p={p} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SectionHeader({ title, subtitle, onViewAll }) {
+  return (
+    <div className="flex items-end justify-between px-4 mt-6 mb-2.5">
+      <div>
+        <h3 className="font-extrabold text-black text-[15px]">{title}</h3>
+        {subtitle && <p className="text-[11px] text-red-600 font-semibold">{subtitle}</p>}
+      </div>
+      <button onClick={onViewAll} className="text-xs font-bold text-red-600">View All</button>
+    </div>
+  );
+}
+
+function HScroll({ products, openProduct, wishlist, toggleWishlist }) {
+  return (
+    <div className="flex gap-3 overflow-x-auto px-4 pb-1 no-scrollbar">
+      {products.map((p) => (
+        <div key={p.id} className="w-40 shrink-0">
+          <ProductCard p={p} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProductCard({ p, openProduct, wishlist, toggleWishlist }) {
+  const isWishlisted = wishlist.includes(p.id);
+  return (
+    <button onClick={() => openProduct(p.id)} className="text-left bg-white border border-gray-100 rounded-2xl p-2.5 relative shadow-sm active:scale-[0.98] transition">
+      <button
+        onClick={(e) => { e.stopPropagation(); toggleWishlist(p.id); }}
+        className="absolute top-3 right-3 z-10 bg-white/90 rounded-full p-1"
+      >
+        <Heart size={14} className={isWishlisted ? "fill-red-600 text-red-600" : "text-gray-400"} />
+      </button>
+      {p.tag && (
+        <span className="absolute top-3 left-3 z-10 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+          {p.tag}
+        </span>
+      )}
+      <ProductArt product={p} className="w-full aspect-square" />
+      <p className="text-[11px] text-gray-500 mt-2 font-medium">{p.brand}</p>
+      <p className="text-[13px] font-bold text-black leading-tight line-clamp-2 min-h-[32px]">{p.name}</p>
+      <div className="mt-1"><Stars rating={p.rating} /></div>
+      <div className="mt-1"><PriceTag price={p.price} mrp={p.mrp} /></div>
+    </button>
+  );
+}
+
+/* -------------------------------- CATEGORIES -------------------------------- */
+
+function CategoriesView({ products, openProduct, wishlist, toggleWishlist, activeCategory, setActiveCategory }) {
+  const filtered = activeCategory === "all" ? products : products.filter((p) => p.category === activeCategory);
+  return (
+    <div className="flex h-full">
+      <div className="w-24 bg-gray-50 shrink-0 overflow-y-auto">
+        <button
+          onClick={() => setActiveCategory("all")}
+          className={`w-full text-left px-3 py-3 text-[11px] font-semibold border-l-4 ${activeCategory === "all" ? "bg-white border-red-600 text-red-600" : "border-transparent text-gray-600"}`}
+        >
+          For You
+        </button>
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            onClick={() => setActiveCategory(c.id)}
+            className={`w-full text-left px-3 py-3 text-[11px] font-semibold border-l-4 leading-tight ${activeCategory === c.id ? "bg-white border-red-600 text-red-600" : "border-transparent text-gray-600"}`}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+      <div className="flex-1 overflow-y-auto p-3">
+        <h3 className="font-extrabold text-sm mb-3 px-1">
+          {activeCategory === "all" ? "All Products" : CATEGORIES.find((c) => c.id === activeCategory)?.name}
+          <span className="text-gray-400 font-medium"> ({filtered.length})</span>
+        </h3>
+        <div className="grid grid-cols-2 gap-3">
+          {filtered.map((p) => (
+            <ProductCard key={p.id} p={p} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+          ))}
+          {filtered.length === 0 && <p className="text-xs text-gray-400 col-span-2 text-center mt-8">No products in this category yet.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------- PRODUCT -------------------------------- */
+
+function ProductView({ product, back, addToCart, wishlist, toggleWishlist, goCheckoutNow }) {
+  const [color, setColor] = useState(0);
+  const [added, setAdded] = useState(false);
+  if (!product) return null;
+  const isWishlisted = wishlist.includes(product.id);
+
+  return (
+    <div className="pb-24">
+      <div className="sticky top-0 z-20 bg-white flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+        <button onClick={back}><ChevronLeft size={20} /></button>
+        <span className="font-bold text-sm truncate">{product.name}</span>
+        <button onClick={() => toggleWishlist(product.id)} className="ml-auto">
+          <Heart size={20} className={isWishlisted ? "fill-red-600 text-red-600" : "text-gray-400"} />
+        </button>
+      </div>
+
+      <ProductArt product={product} className="w-full h-64 rounded-none" />
+
+      <div className="px-4 pt-4">
+        <p className="text-xs text-gray-500 font-semibold">{product.brand}</p>
+        <h1 className="text-lg font-extrabold text-black leading-snug mt-0.5">{product.name}</h1>
+        <div className="flex items-center gap-2 mt-1.5">
+          <Stars rating={product.rating} />
+          <span className="text-xs text-gray-500">{product.reviews.toLocaleString("en-IN")} ratings</span>
+        </div>
+        <div className="mt-3"><PriceTag price={product.price} mrp={product.mrp} size="lg" /></div>
+        <p className="text-[11px] text-gray-500 mt-1">inclusive of all taxes</p>
+
+        <div className="mt-4">
+          <p className="text-xs font-bold text-gray-700 mb-2">Color</p>
+          <div className="flex gap-2">
+            {product.colors.map((c, i) => (
+              <button
+                key={i}
+                onClick={() => setColor(i)}
+                className={`w-8 h-8 rounded-full border-2 ${color === i ? "border-red-600" : "border-gray-200"}`}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 mt-5">
+          {[["Fast Delivery", Truck], ["7 Day Return", RotateCcw], ["Secure Pay", ShieldCheck]].map(([label, Icon], i) => (
+            <div key={i} className="flex flex-col items-center gap-1 bg-gray-50 rounded-xl py-2.5">
+              <Icon size={16} className="text-red-600" />
+              <span className="text-[9px] font-semibold text-gray-600 text-center">{label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5">
+          <p className="text-sm font-extrabold text-black mb-1.5">About this item</p>
+          <p className="text-[13px] text-gray-600 leading-relaxed">{product.desc}</p>
+        </div>
+
+        <div className="mt-5">
+          <p className="text-sm font-extrabold text-black mb-2">Specifications</p>
+          <div className="space-y-2">
+            {product.specs.map((s, i) => (
+              <div key={i} className="flex items-start gap-2 text-[13px] text-gray-600">
+                <Check size={14} className="text-green-600 mt-0.5 shrink-0" />
+                {s}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 bg-gray-50 rounded-2xl p-4">
+          <p className="text-sm font-extrabold text-black mb-2">Ratings & Reviews</p>
+          <div className="flex items-center gap-3">
+            <p className="text-3xl font-black">{product.rating}</p>
+            <div>
+              <div className="flex gap-0.5">
+                {[1,2,3,4,5].map((i) => (
+                  <Star key={i} size={13} className={i <= Math.round(product.rating) ? "fill-amber-400 text-amber-400" : "text-gray-300"} />
+                ))}
+              </div>
+              <p className="text-[11px] text-gray-500 mt-0.5">{product.reviews.toLocaleString("en-IN")} verified reviews</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 px-4 py-3 flex gap-3">
+        <button
+          onClick={() => { addToCart(product.id); setAdded(true); setTimeout(() => setAdded(false), 1200); }}
+          className="flex-1 border-2 border-red-600 text-red-600 font-bold text-sm rounded-xl py-3 flex items-center justify-center gap-1.5"
+        >
+          <ShoppingCart size={16} /> {added ? "Added!" : "Add to Cart"}
+        </button>
+        <button
+          onClick={() => { addToCart(product.id); goCheckoutNow(); }}
+          className="flex-1 text-white font-bold text-sm rounded-xl py-3"
+          style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+        >
+          Buy Now
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------- CART ---------------------------------- */
+
+function CartView({ cart, products, updateQty, removeItem, setView }) {
+  const items = cart.map((c) => ({ ...c, product: products.find((p) => p.id === c.id) }));
+  const subtotal = items.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const mrpTotal = items.reduce((s, i) => s + i.product.mrp * i.qty, 0);
+  const savings = mrpTotal - subtotal;
+  const delivery = subtotal > 499 || subtotal === 0 ? 0 : 40;
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full py-24 px-6 text-center">
+        <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mb-4">
+          <ShoppingCart size={32} className="text-red-500" />
+        </div>
+        <p className="font-bold text-black">Your cart is empty</p>
+        <p className="text-xs text-gray-500 mt-1">Add items to get started</p>
+        <button onClick={() => setView("home")} className="mt-5 bg-red-600 text-white text-sm font-bold px-6 py-2.5 rounded-xl">
+          Start Shopping
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-40">
+      <div className="px-4 py-3 border-b border-gray-100">
+        <h2 className="font-extrabold text-base">My Cart <span className="text-gray-400 font-medium text-sm">({items.length})</span></h2>
+      </div>
+      <div className="divide-y divide-gray-100">
+        {items.map((i) => (
+          <div key={i.id} className="flex gap-3 px-4 py-3">
+            <ProductArt product={i.product} className="w-20 h-20 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-gray-500 font-medium">{i.product.brand}</p>
+              <p className="text-sm font-bold text-black leading-tight line-clamp-2">{i.product.name}</p>
+              <div className="mt-1"><PriceTag price={i.product.price} mrp={i.product.mrp} /></div>
+              <div className="flex items-center justify-between mt-2">
+                <div className="flex items-center border border-gray-200 rounded-lg">
+                  <button onClick={() => updateQty(i.id, -1)} className="p-1.5"><Minus size={13} /></button>
+                  <span className="text-xs font-bold w-6 text-center">{i.qty}</span>
+                  <button onClick={() => updateQty(i.id, 1)} className="p-1.5"><Plus size={13} /></button>
+                </div>
+                <button onClick={() => removeItem(i.id)} className="text-[11px] font-bold text-red-600">Remove</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mx-4 mt-4 bg-gray-50 rounded-2xl p-4">
+        <p className="text-sm font-extrabold text-black mb-2.5">Price Details</p>
+        <Row label={`Price (${items.length} items)`} value={rupee(mrpTotal)} />
+        <Row label="Discount" value={`- ${rupee(savings)}`} valueClass="text-green-700" />
+        <Row label="Delivery Charges" value={delivery === 0 ? "FREE" : rupee(delivery)} valueClass="text-green-700" />
+        <div className="border-t border-gray-200 mt-2 pt-2">
+          <Row label="Total Amount" value={rupee(subtotal + delivery)} bold />
+        </div>
+      </div>
+
+      <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 px-4 py-3">
+        <button
+          onClick={() => setView("checkout")}
+          className="w-full text-white font-bold text-sm rounded-xl py-3.5"
+          style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+        >
+          Proceed to Checkout · {rupee(subtotal + delivery)}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, bold, valueClass = "" }) {
+  return (
+    <div className="flex justify-between py-1">
+      <span className={`text-[13px] ${bold ? "font-extrabold text-black" : "text-gray-600"}`}>{label}</span>
+      <span className={`text-[13px] ${bold ? "font-extrabold text-black" : `font-semibold ${valueClass || "text-black"}`}`}>{value}</span>
+    </div>
+  );
+}
+
+/* -------------------------------- CHECKOUT -------------------------------- */
+
+function CheckoutView({ cart, products, back, placeOrder }) {
+  const [payment, setPayment] = useState("upi");
+  const [placed, setPlaced] = useState(false);
+  const items = cart.map((c) => ({ ...c, product: products.find((p) => p.id === c.id) }));
+  const subtotal = items.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const delivery = subtotal > 499 ? 0 : 40;
+  const total = subtotal + delivery;
+
+  const payments = [
+    { id: "upi", label: "UPI (GPay, PhonePe, Paytm)", icon: Smartphone },
+    { id: "card", label: "Credit / Debit Card", icon: CreditCard },
+    { id: "emi", label: "EMI", icon: FileText },
+    { id: "netbanking", label: "Net Banking", icon: Banknote },
+    { id: "cod", label: "Cash on Delivery", icon: Wallet },
+  ];
+
+  if (placed) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full py-24 px-6 text-center">
+        <div className="w-20 h-20 rounded-full bg-green-50 flex items-center justify-center mb-4">
+          <Check size={36} className="text-green-600" />
+        </div>
+        <p className="font-extrabold text-lg text-black">Order Placed!</p>
+        <p className="text-xs text-gray-500 mt-1 max-w-[240px]">Your order has been confirmed and will be delivered soon.</p>
+        <button onClick={() => placeOrder()} className="mt-6 bg-red-600 text-white text-sm font-bold px-6 py-2.5 rounded-xl">
+          Back to Home
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-28">
+      <div className="sticky top-0 z-20 bg-white flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+        <button onClick={back}><ChevronLeft size={20} /></button>
+        <span className="font-bold text-sm">Checkout</span>
+      </div>
+
+      <div className="p-4">
+        <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Delivery Address</p>
+        <div className="border border-gray-200 rounded-2xl p-3.5 flex gap-3">
+          <MapPin size={18} className="text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-black">Jaswanth <span className="ml-1 text-[10px] bg-red-50 text-red-600 px-1.5 py-0.5 rounded font-bold">HOME</span></p>
+            <p className="text-xs text-gray-500 mt-0.5">{BANK_TXT}</p>
+            <p className="text-xs text-gray-500">Palnadu District, Andhra Pradesh - 522601</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4">
+        <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Order Summary</p>
+        <div className="border border-gray-200 rounded-2xl divide-y divide-gray-100">
+          {items.map((i) => (
+            <div key={i.id} className="flex items-center gap-3 p-3">
+              <ProductArt product={i.product} className="w-12 h-12 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold text-black truncate">{i.product.name}</p>
+                <p className="text-[11px] text-gray-500">Qty: {i.qty}</p>
+              </div>
+              <p className="text-xs font-bold">{rupee(i.product.price * i.qty)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mt-4">
+        <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Payment Method</p>
+        <div className="space-y-2">
+          {payments.map((p) => {
+            const Icon = p.icon;
+            const active = payment === p.id;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setPayment(p.id)}
+                className={`w-full flex items-center gap-3 border-2 rounded-xl px-3.5 py-3 ${active ? "border-red-600 bg-red-50" : "border-gray-200"}`}
+              >
+                <Icon size={17} className={active ? "text-red-600" : "text-gray-500"} />
+                <span className={`text-sm font-semibold ${active ? "text-red-600" : "text-gray-700"}`}>{p.label}</span>
+                {active && <Check size={16} className="ml-auto text-red-600" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mx-4 mt-4 bg-gray-50 rounded-2xl p-4">
+        <Row label="Subtotal" value={rupee(subtotal)} />
+        <Row label="Delivery" value={delivery === 0 ? "FREE" : rupee(delivery)} valueClass="text-green-700" />
+        <div className="border-t border-gray-200 mt-2 pt-2">
+          <Row label="Total Payable" value={rupee(total)} bold />
+        </div>
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 px-4 py-3">
+        <button
+          onClick={() => setPlaced(true)}
+          className="w-full text-white font-bold text-sm rounded-xl py-3.5"
+          style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+        >
+          Place Order · {rupee(total)}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------- ACCOUNT -------------------------------- */
+
+function AccountView({ wishlist, products, setProducts, setView, openProduct, onLogout, customer }) {
+  const [sub, setSub] = useState(null);
+  const wishItems = products.filter((p) => wishlist.includes(p.id));
+
+  const menu = [
+    { id: "orders", label: "Orders", icon: Package },
+    { id: "wishlist", label: "Wishlist", icon: Heart },
+    { id: "coupons", label: "Coupons", icon: BadgePercent },
+    { id: "wallet", label: "Wallet", icon: Wallet },
+    { id: "giftcards", label: "Gift Cards", icon: Gift },
+    { id: "help", label: "Help Center", icon: HelpCircle },
+    { id: "returns", label: "Returns & Refunds", icon: RefreshCw },
+    { id: "settings", label: "Settings", icon: Settings },
+  ];
+
+  if (sub === "seller") {
+    return (
+      <SubPage title="Seller Dashboard" back={() => setSub(null)}>
+        <SellerGate products={products} setProducts={setProducts} />
+      </SubPage>
+    );
+  }
+
+  if (sub === "wishlist") {
+    return (
+      <SubPage title="Wishlist" back={() => setSub(null)}>
+        {wishItems.length === 0 ? (
+          <EmptyState icon={Heart} text="No items in your wishlist yet" />
+        ) : (
+          <div className="grid grid-cols-2 gap-3 p-4">
+            {wishItems.map((p) => (
+              <ProductCard key={p.id} p={p} openProduct={openProduct} wishlist={wishlist} toggleWishlist={() => {}} />
+            ))}
+          </div>
+        )}
+      </SubPage>
+    );
+  }
+
+  if (sub === "orders") {
+    const orders = [
+      { id: "#HK125487", item: "boAt Wave Sigma 3", status: "Delivered", date: "12 Jul 2025", amount: 2349, color: "text-green-600" },
+      { id: "#HK125486", item: "Nova X12 Pro", status: "Shipped", date: "09 Jul 2025", amount: 74999, color: "text-blue-600" },
+      { id: "#HK125485", item: "AirStrike Buds 3", status: "Processing", date: "05 Jul 2025", amount: 2499, color: "text-amber-600" },
+    ];
+    return (
+      <SubPage title="My Orders" back={() => setSub(null)}>
+        <div className="divide-y divide-gray-100">
+          {orders.map((o) => (
+            <div key={o.id} className="p-4 flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                <Package size={18} className="text-red-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-black truncate">{o.item}</p>
+                <p className="text-[11px] text-gray-500">{o.id} · {o.date}</p>
+                <p className={`text-[11px] font-bold ${o.color}`}>{o.status}</p>
+              </div>
+              <p className="text-sm font-bold">{rupee(o.amount)}</p>
+            </div>
+          ))}
+        </div>
+      </SubPage>
+    );
+  }
+
+  if (sub === "help") {
+    return (
+      <SubPage title="Help Center" back={() => setSub(null)}>
+        <div className="p-4 space-y-3">
+          <div className="bg-red-600 text-white rounded-2xl p-4">
+            <p className="font-extrabold text-sm">Need help? We're available 24×7</p>
+            <div className="flex gap-2 mt-3">
+              <button className="flex-1 bg-white text-red-600 text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1.5">
+                <MessageCircle size={14} /> Live Chat
+              </button>
+              <button className="flex-1 bg-red-700 text-white text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1.5">
+                <Phone size={14} /> Call Us
+              </button>
+            </div>
+          </div>
+          {[
+            ["Toll Free", "1800-123-4567", Phone],
+            ["WhatsApp Support", "+91 98765 43210", MessageCircle],
+            ["Email Support", "support@highkart.com", Mail],
+          ].map(([label, val, Icon], i) => (
+            <div key={i} className="flex items-center gap-3 border border-gray-200 rounded-xl p-3">
+              <Icon size={17} className="text-red-600" />
+              <div>
+                <p className="text-xs text-gray-500">{label}</p>
+                <p className="text-sm font-bold text-black">{val}</p>
+              </div>
+            </div>
+          ))}
+          <div className="border border-gray-200 rounded-xl divide-y divide-gray-100">
+            {["Orders & Delivery", "Returns & Refunds", "Payments", "Products & Offers"].map((t, i) => (
+              <div key={i} className="flex items-center justify-between px-4 py-3">
+                <span className="text-sm font-semibold text-gray-700">{t}</span>
+                <ChevronRight size={15} className="text-gray-400" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </SubPage>
+    );
+  }
+
+  if (sub === "returns") {
+    return (
+      <SubPage title="Returns & Refunds" back={() => setSub(null)}>
+        <div className="p-4 space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-red-50 rounded-2xl p-4 text-center">
+              <p className="text-2xl font-black text-red-600">7</p>
+              <p className="text-xs font-bold text-gray-700">Days Easy Return</p>
+            </div>
+            <div className="bg-red-50 rounded-2xl p-4 text-center">
+              <p className="text-2xl font-black text-red-600">10</p>
+              <p className="text-xs font-bold text-gray-700">Days Replacement</p>
+            </div>
+          </div>
+          <button className="w-full border-2 border-red-600 text-red-600 font-bold text-sm rounded-xl py-3">
+            Request Return / Replace
+          </button>
+          <p className="text-xs text-gray-500 leading-relaxed">Refunds are processed to your original payment method, UPI, or HighKart Wallet within 3-5 business days of pickup confirmation.</p>
+        </div>
+      </SubPage>
+    );
+  }
+
+  if (sub && ["coupons", "wallet", "giftcards", "settings"].includes(sub)) {
+    const meta = {
+      coupons: { title: "Coupons", icon: BadgePercent, text: "No active coupons right now. Check back during sale days!" },
+      wallet: { title: "Wallet", icon: Wallet, text: "Balance: ₹0.00 — Add money to your wallet for faster checkout." },
+      giftcards: { title: "Gift Cards", icon: Gift, text: "You have no gift cards yet." },
+      settings: { title: "Settings", icon: Settings, text: "Manage notifications, privacy and app preferences here." },
+    }[sub];
+    return (
+      <SubPage title={meta.title} back={() => setSub(null)}>
+        <EmptyState icon={meta.icon} text={meta.text} />
+      </SubPage>
+    );
+  }
+
+  return (
+    <div className="pb-4">
+      <div className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 pt-5 pb-6 rounded-b-3xl">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-white text-red-600 flex items-center justify-center font-black text-lg">
+            {(customer?.name || "G")[0].toUpperCase()}
+          </div>
+          <div>
+            <p className="font-extrabold">{customer?.name || "Guest"}</p>
+            <p className="text-[11px] text-red-100">{customer?.identifier || "Premium Member"} · HighKart Plus</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-4 gap-y-4 px-4 mt-5">
+        {menu.map((m) => {
+          const Icon = m.icon;
+          return (
+            <button key={m.id} onClick={() => setSub(m.id)} className="flex flex-col items-center gap-1.5">
+              <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
+                <Icon size={19} className="text-red-600" />
+              </div>
+              <span className="text-[10px] font-semibold text-gray-700 text-center leading-tight">{m.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mx-4 mt-6 bg-black text-white rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p className="font-extrabold text-sm">HighKart Plus</p>
+          <p className="text-[11px] text-gray-300">Early access, extra discounts & free delivery</p>
+        </div>
+        <ChevronRight size={18} />
+      </div>
+
+      <div className="px-4 mt-6">
+        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Business Tools</p>
+        <button
+          onClick={() => setSub("seller")}
+          className="w-full flex items-center gap-3 border-2 border-black rounded-2xl px-4 py-3.5"
+        >
+          <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center shrink-0">
+            <Store size={18} className="text-white" />
+          </div>
+          <div className="text-left flex-1">
+            <p className="text-sm font-extrabold text-black">Seller Dashboard</p>
+            <p className="text-[11px] text-gray-500">Manage products, orders & shipments</p>
+          </div>
+          <ChevronRight size={16} className="text-gray-400" />
+        </button>
+      </div>
+
+      <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 text-red-600 font-bold text-sm mt-6 py-3">
+        <LogOut size={16} /> Logout
+      </button>
+    </div>
+  );
+}
+
+/* ------------------------------ SELLER DASHBOARD ------------------------------ */
+
+const SELLER_USERNAME = "Jaswanth";
+const SELLER_PASSWORD = "Original style";
+
+function SellerGate({ products, setProducts }) {
+  const [unlocked, setUnlocked] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState("");
+
+  if (unlocked) return <SellerDashboard products={products} setProducts={setProducts} />;
+
+  return (
+    <div className="p-5">
+      <div className="flex flex-col items-center text-center mb-6">
+        <div className="w-16 h-16 rounded-2xl bg-black flex items-center justify-center mb-3">
+          <Lock size={26} className="text-white" />
+        </div>
+        <p className="font-extrabold text-lg text-black">Seller Login</p>
+        <p className="text-xs text-gray-500 mt-1 max-w-[240px]">Restricted access. Only the store owner can manage products, orders and shipments.</p>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <label className="text-xs font-bold text-gray-600">Admin Username</label>
+          <input
+            value={username}
+            onChange={(e) => { setUsername(e.target.value); setError(""); }}
+            placeholder="Enter admin username"
+            className="mt-1 w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-red-500"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-gray-600">Password</label>
+          <div className="mt-1 relative">
+            <input
+              type={showPw ? "text" : "password"}
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+              placeholder="Enter password"
+              className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-red-500 pr-10"
+            />
+            <button onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+        {error && <p className="text-xs font-semibold text-red-600 flex items-center gap-1"><ShieldAlert size={13} /> {error}</p>}
+        <button
+          onClick={() => {
+            if (username === SELLER_USERNAME && password === SELLER_PASSWORD) setUnlocked(true);
+            else setError("Incorrect username or password.");
+          }}
+          className="w-full text-white font-bold text-sm rounded-xl py-3.5 mt-1"
+          style={{ background: "linear-gradient(90deg,#1A1A1A,#000000)" }}
+        >
+          Unlock Seller Dashboard
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SellerDashboard({ products, setProducts }) {
+  const [tab, setTab] = useState("overview");
+  const [orders, setOrders] = useState(ADMIN_ORDERS);
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  const totalSales = orders.reduce((s, o) => s + o.amount, 0);
+  const pending = orders.filter((o) => o.status !== "Delivered").length;
+
+  const advanceStatus = (id) => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== id) return o;
+        const idx = STATUS_FLOW.indexOf(o.status);
+        const next = idx >= 0 && idx < STATUS_FLOW.length - 1 ? STATUS_FLOW[idx + 1] : "Delivered";
+        return { ...o, status: next };
+      })
+    );
+  };
+
+  const deleteProduct = (id) => setProducts((prev) => prev.filter((p) => p.id !== id));
+
+  const tabs = [
+    { id: "overview", label: "Overview", icon: ClipboardList },
+    { id: "orders", label: "Orders", icon: Package },
+    { id: "products", label: "Products", icon: Store },
+    { id: "customers", label: "Customers", icon: Users },
+  ];
+
+  return (
+    <div className="pb-8">
+      <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 no-scrollbar">
+        {tabs.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${active ? "bg-black text-white" : "bg-gray-100 text-gray-600"}`}
+            >
+              <Icon size={13} /> {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === "overview" && (
+        <div className="p-4">
+          <div className="grid grid-cols-2 gap-3">
+            <StatCard label="Total Orders" value={orders.length} />
+            <StatCard label="Total Sales" value={rupee(totalSales)} />
+            <StatCard label="Total Customers" value={TOTAL_USERS.toLocaleString("en-IN")} />
+            <StatCard label="Total Products" value={products.length} />
+            <StatCard label="Pending Orders" value={pending} accent />
+            <StatCard label="Delivered" value={orders.length - pending} />
+          </div>
+          <div className="mt-4 bg-gray-50 rounded-2xl p-4">
+            <p className="text-sm font-extrabold text-black mb-1">Signed in as {SELLER_USERNAME}</p>
+            <p className="text-xs text-gray-500">Full control over orders, shipments, product catalog and customer records.</p>
+          </div>
+        </div>
+      )}
+
+      {tab === "orders" && (
+        <div className="p-4 space-y-3">
+          {orders.map((o) => (
+            <div key={o.id} className="border border-gray-200 rounded-2xl p-3.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-gray-500">{o.id} · {o.placed}</p>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLOR[o.status] || "bg-gray-100 text-gray-700"}`}>{o.status}</span>
+              </div>
+              <p className="text-sm font-extrabold text-black mt-1.5">{o.item} <span className="text-gray-400 font-medium">×{o.qty}</span></p>
+              <p className="text-sm font-bold text-black">{rupee(o.amount)}</p>
+              <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600 space-y-0.5">
+                <p className="font-bold text-gray-700">{o.customer}</p>
+                <p>{o.phone} · {o.email}</p>
+                <p>{o.address}</p>
+              </div>
+              {o.status !== "Delivered" && (
+                <button
+                  onClick={() => advanceStatus(o.id)}
+                  className="mt-3 w-full flex items-center justify-center gap-1.5 bg-black text-white text-xs font-bold rounded-lg py-2.5"
+                >
+                  <Truck size={13} /> Update Shipment → {STATUS_FLOW[Math.min(STATUS_FLOW.indexOf(o.status) + 1, STATUS_FLOW.length - 1)]}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "products" && (
+        <div className="p-4">
+          <button
+            onClick={() => setShowAddForm(!showAddForm)}
+            className="w-full flex items-center justify-center gap-1.5 text-white text-sm font-bold rounded-xl py-3 mb-4"
+            style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+          >
+            <Plus size={16} /> {showAddForm ? "Close Form" : "Add New Product"}
+          </button>
+
+          {showAddForm && <AddProductForm setProducts={setProducts} onDone={() => setShowAddForm(false)} />}
+
+          <div className="space-y-3 mt-2">
+            {products.map((p) => (
+              <div key={p.id} className="flex gap-3 border border-gray-200 rounded-2xl p-3">
+                <ProductArt product={p} className="w-16 h-16 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500">{p.brand}</p>
+                  <p className="text-sm font-bold text-black truncate">{p.name}</p>
+                  <p className="text-xs font-bold text-black">{rupee(p.price)}</p>
+                </div>
+                <button onClick={() => deleteProduct(p.id)} className="text-red-600 self-start p-1.5">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "customers" && (
+        <div className="p-4">
+          <div className="bg-red-50 rounded-2xl p-4 flex items-center gap-3 mb-4">
+            <Users size={22} className="text-red-600" />
+            <div>
+              <p className="text-2xl font-black text-black">{TOTAL_USERS.toLocaleString("en-IN")}</p>
+              <p className="text-xs font-semibold text-gray-600">Total registered users</p>
+            </div>
+          </div>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Recent Customers (from orders)</p>
+          <div className="divide-y divide-gray-100 border border-gray-200 rounded-2xl overflow-hidden">
+            {orders.map((o) => (
+              <div key={o.id} className="flex items-center gap-3 p-3">
+                <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600 shrink-0">
+                  {o.customer[0]}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-black truncate">{o.customer}</p>
+                  <p className="text-[11px] text-gray-500">{o.phone}</p>
+                </div>
+                <p className="text-xs font-bold text-black">{rupee(o.amount)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, value, accent }) {
+  return (
+    <div className={`rounded-2xl p-3.5 ${accent ? "bg-red-50" : "bg-gray-50"}`}>
+      <p className={`text-xl font-black ${accent ? "text-red-600" : "text-black"}`}>{value}</p>
+      <p className="text-[11px] font-semibold text-gray-600 mt-0.5">{label}</p>
+    </div>
+  );
+}
+
+function AddProductForm({ setProducts, onDone }) {
+  const [form, setForm] = useState({ name: "", brand: "", category: "phones", price: "", mrp: "", desc: "" });
+  const [photoName, setPhotoName] = useState("");
+  const [photoData, setPhotoData] = useState(null);
+  const [videoName, setVideoName] = useState("");
+
+  const handlePhoto = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => setPhotoData(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleVideo = (e) => {
+    const file = e.target.files?.[0];
+    if (file) setVideoName(file.name);
+  };
+
+  const submit = () => {
+    if (!form.name || !form.price) return;
+    const catInfo = CATEGORIES.find((c) => c.id === form.category) || CATEGORIES[0];
+    const newProduct = {
+      id: "p" + Date.now(),
+      name: form.name,
+      brand: form.brand || "HighKart",
+      category: form.category,
+      icon: catInfo.icon,
+      image: photoData || null,
+      price: Number(form.price) || 0,
+      mrp: Number(form.mrp) || Number(form.price) || 0,
+      rating: 4.0,
+      reviews: 0,
+      tag: "New",
+      colors: ["#1A1A1A"],
+      desc: form.desc || "No description provided.",
+      specs: videoName ? [`Product video attached: ${videoName}`] : [],
+    };
+    setProducts((prev) => [newProduct, ...prev]);
+    onDone();
+  };
+
+  return (
+    <div className="border-2 border-dashed border-gray-300 rounded-2xl p-4 mb-4 space-y-3">
+      <p className="text-sm font-extrabold text-black">New Product Details</p>
+      <input
+        placeholder="Product name"
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+        className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+      />
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          placeholder="Brand"
+          value={form.brand}
+          onChange={(e) => setForm({ ...form, brand: e.target.value })}
+          className="border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+        />
+        <select
+          value={form.category}
+          onChange={(e) => setForm({ ...form, category: e.target.value })}
+          className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-red-500"
+        >
+          {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          placeholder="Price (₹)"
+          type="number"
+          value={form.price}
+          onChange={(e) => setForm({ ...form, price: e.target.value })}
+          className="border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+        />
+        <input
+          placeholder="MRP (₹)"
+          type="number"
+          value={form.mrp}
+          onChange={(e) => setForm({ ...form, mrp: e.target.value })}
+          className="border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+        />
+      </div>
+      <textarea
+        placeholder="Product description"
+        value={form.desc}
+        onChange={(e) => setForm({ ...form, desc: e.target.value })}
+        rows={3}
+        className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-red-500 resize-none"
+      />
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="flex flex-col items-center justify-center gap-1 border border-gray-200 rounded-xl py-3 cursor-pointer text-gray-500">
+          <ImageIcon size={16} />
+          <span className="text-[10px] font-semibold truncate max-w-[100px]">{photoName || "Upload Photo"}</span>
+          <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
+        </label>
+        <label className="flex flex-col items-center justify-center gap-1 border border-gray-200 rounded-xl py-3 cursor-pointer text-gray-500">
+          <Video size={16} />
+          <span className="text-[10px] font-semibold truncate max-w-[100px]">{videoName || "Upload Video"}</span>
+          <input type="file" accept="video/*" onChange={handleVideo} className="hidden" />
+        </label>
+      </div>
+
+      <button
+        onClick={submit}
+        className="w-full bg-black text-white text-sm font-bold rounded-xl py-3 flex items-center justify-center gap-1.5"
+      >
+        <UploadCloud size={15} /> Publish Product
+      </button>
+    </div>
+  );
+}
+
+function SubPage({ title, back, children }) {
+  return (
+    <div className="min-h-full">
+      <div className="sticky top-0 z-20 bg-white flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+        <button onClick={back}><ChevronLeft size={20} /></button>
+        <span className="font-bold text-sm">{title}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, text }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
+      <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-3">
+        <Icon size={26} className="text-red-500" />
+      </div>
+      <p className="text-sm text-gray-500 max-w-[220px]">{text}</p>
+    </div>
+  );
+}
+
+/* ---------------------------------- APP ---------------------------------- */
+
+/* ---------------------------------- LOGIN ---------------------------------- */
+
+function LoginView({ onLogin }) {
+  const [method, setMethod] = useState(null); // 'mobile' | 'email' | null
+  const [identifier, setIdentifier] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+
+  const isMobileValid = /^[6-9]\d{9}$/.test(identifier.trim());
+  const isEmailValid = /^\S+@\S+\.\S+$/.test(identifier.trim());
+  const valid = method === "mobile" ? isMobileValid : isEmailValid;
+
+  const sendOtp = () => {
+    if (!valid) { setError(method === "mobile" ? "Enter a valid 10-digit mobile number." : "Enter a valid email address."); return; }
+    setError("");
+    setOtpSent(true);
+  };
+
+  const verify = () => {
+    if (otp.trim().length < 4) { setError("Enter the 4-6 digit code sent to you."); return; }
+    onLogin({ name: "Jaswanth", identifier: identifier.trim(), method });
+  };
+
+  const googleLogin = () => onLogin({ name: "Jaswanth", identifier: "jaswanth@gmail.com", method: "google" });
+
+  return (
+    <div className="max-w-md mx-auto min-h-screen bg-white flex flex-col justify-center px-6 py-10">
+      <div className="flex flex-col items-center mb-8">
+        <div className="bg-red-600 rounded-2xl p-3 mb-3">
+          <ShoppingCart size={28} className="text-white" strokeWidth={2.5} />
+        </div>
+        <p className="font-black text-2xl text-black tracking-tight">HighKart</p>
+        <p className="text-xs text-gray-500 mt-1">Shop More, Pay Less</p>
+      </div>
+
+      {!method && (
+        <div className="space-y-3">
+          <p className="text-sm font-extrabold text-black text-center mb-1">Login or Sign Up</p>
+          <button
+            onClick={() => { setMethod("mobile"); setError(""); setIdentifier(""); setOtpSent(false); }}
+            className="w-full flex items-center gap-3 border-2 border-gray-200 rounded-xl px-4 py-3.5"
+          >
+            <Smartphone size={18} className="text-red-600" />
+            <span className="text-sm font-bold text-gray-800">Continue with Mobile Number</span>
+          </button>
+          <button
+            onClick={() => { setMethod("email"); setError(""); setIdentifier(""); setOtpSent(false); }}
+            className="w-full flex items-center gap-3 border-2 border-gray-200 rounded-xl px-4 py-3.5"
+          >
+            <Mail size={18} className="text-red-600" />
+            <span className="text-sm font-bold text-gray-800">Continue with Email</span>
+          </button>
+          <button
+            onClick={googleLogin}
+            className="w-full flex items-center gap-3 border-2 border-gray-200 rounded-xl px-4 py-3.5"
+          >
+            <Chrome size={18} className="text-gray-700" />
+            <span className="text-sm font-bold text-gray-800">Continue with Google</span>
+          </button>
+          <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-green-700 mt-4">
+            <Lock size={12} /> 100% Secure Login · Your data is encrypted
+          </p>
+        </div>
+      )}
+
+      {method && (
+        <div className="space-y-3">
+          <button onClick={() => { setMethod(null); setOtpSent(false); setError(""); }} className="flex items-center gap-1 text-xs font-bold text-gray-500 mb-1">
+            <ChevronLeft size={14} /> Back
+          </button>
+
+          {!otpSent ? (
+            <>
+              <label className="text-xs font-bold text-gray-600">{method === "mobile" ? "Mobile Number" : "Email Address"}</label>
+              <div className="flex items-center border border-gray-200 rounded-xl px-3.5 py-3">
+                {method === "mobile" && <span className="text-sm font-bold text-gray-500 mr-2">+91</span>}
+                <input
+                  value={identifier}
+                  onChange={(e) => { setIdentifier(e.target.value); setError(""); }}
+                  placeholder={method === "mobile" ? "9876543210" : "you@example.com"}
+                  type={method === "mobile" ? "tel" : "email"}
+                  className="flex-1 text-sm outline-none"
+                />
+              </div>
+              {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+              <button
+                onClick={sendOtp}
+                className="w-full text-white font-bold text-sm rounded-xl py-3.5 mt-1"
+                style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+              >
+                Send OTP
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-gray-500">Code sent to <span className="font-bold text-black">{method === "mobile" ? `+91 ${identifier}` : identifier}</span></p>
+              <input
+                value={otp}
+                onChange={(e) => { setOtp(e.target.value); setError(""); }}
+                placeholder="Enter OTP"
+                inputMode="numeric"
+                maxLength={6}
+                className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none tracking-[0.3em] text-center font-bold"
+              />
+              {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+              <button
+                onClick={verify}
+                className="w-full text-white font-bold text-sm rounded-xl py-3.5 mt-1"
+                style={{ background: "linear-gradient(90deg,#FF0000,#D90000)" }}
+              >
+                Verify & Continue
+              </button>
+            </>
+          )}
+          <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-green-700 mt-2">
+            <Lock size={12} /> 100% Secure Login · Your data is encrypted
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HighKart() {
+  const [customer, setCustomer] = useState(null);
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [view, setView] = useState("home");
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
+
+  const openProduct = (id) => { setSelectedProduct(id); setView("product"); };
+  const addToCart = (id) => {
+    setCart((prev) => {
+      const found = prev.find((c) => c.id === id);
+      if (found) return prev.map((c) => (c.id === id ? { ...c, qty: c.qty + 1 } : c));
+      return [...prev, { id, qty: 1 }];
+    });
+  };
+  const updateQty = (id, delta) => {
+    setCart((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, qty: Math.max(1, c.qty + delta) } : c))
+    );
+  };
+  const removeItem = (id) => setCart((prev) => prev.filter((c) => c.id !== id));
+  const toggleWishlist = (id) =>
+    setWishlist((prev) => (prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id]));
+
+  const searchResults = useMemo(() => {
+    if (!query.trim()) return null;
+    const q = query.toLowerCase();
+    return products.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.category.includes(q));
+  }, [query, products]);
+
+  const product = products.find((p) => p.id === selectedProduct);
+
+  const handlePlaceOrderDone = () => {
+    setCart([]);
+    setView("home");
+  };
+
+  const handleLogout = () => {
+    setCustomer(null);
+    setView("home");
+    setCart([]);
+  };
+
+  if (!customer) {
+    return <LoginView onLogin={(c) => setCustomer(c)} />;
+  }
+
+  let content;
+  if (searchOpen && searchResults) {
+    content = (
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-bold text-gray-700">{searchResults.length} results for "{query}"</p>
+          <button onClick={() => { setSearchOpen(false); setQuery(""); }} className="text-red-600">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {searchResults.map((p) => (
+            <ProductCard key={p.id} p={p} openProduct={(id) => { setSearchOpen(false); openProduct(id); }} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+          ))}
+          {searchResults.length === 0 && <p className="text-xs text-gray-400 col-span-2 text-center mt-8">No products found.</p>}
+        </div>
+      </div>
+    );
+  } else if (view === "home") {
+    content = <HomeView products={products} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} setView={setView} setActiveCategory={setActiveCategory} />;
+  } else if (view === "categories") {
+    content = <CategoriesView products={products} openProduct={openProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} activeCategory={activeCategory} setActiveCategory={setActiveCategory} />;
+  } else if (view === "product") {
+    content = <ProductView product={product} back={() => setView("home")} addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist} goCheckoutNow={() => setView("checkout")} />;
+  } else if (view === "cart") {
+    content = <CartView cart={cart} products={products} updateQty={updateQty} removeItem={removeItem} setView={setView} />;
+  } else if (view === "checkout") {
+    content = <CheckoutView cart={cart} products={products} back={() => setView("cart")} placeOrder={handlePlaceOrderDone} />;
+  } else if (view === "account") {
+    content = <AccountView wishlist={wishlist} products={products} setProducts={setProducts} setView={setView} openProduct={openProduct} onLogout={handleLogout} customer={customer} />;
+  }
+
+  const showHeader = !["product", "checkout"].includes(view);
+  const showBottomNav = !["product", "checkout"].includes(view);
+
+  return (
+    <div className="max-w-md mx-auto min-h-screen bg-white flex flex-col font-sans" style={{ fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif" }}>
+      {showHeader && (
+        <TopHeader
+          cartCount={cartCount}
+          onCart={() => setView("cart")}
+          onSearch={() => setSearchOpen(!!query.trim())}
+          query={query}
+          setQuery={(v) => { setQuery(v); setSearchOpen(!!v.trim()); }}
+        />
+      )}
+      <div className="flex-1 overflow-y-auto">{content}</div>
+      {showBottomNav && (
+        <BottomNav
+          view={view}
+          setView={(v) => { setSearchOpen(false); setQuery(""); setView(v); }}
+          cartCount={cartCount}
+        />
+      )}
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      `}</style>
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<HighKart />);
+</script>
+</body>
+</html>
